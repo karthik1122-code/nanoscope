@@ -5,4 +5,3 @@ data/tokens/
 data/tokenizer.json
 runs/*/checkpoint.pt
 runs/*/sae.pt
-browser/features.json

@@ -35,6 +35,7 @@ def test_rope_encodes_relative_position():
     only on how far apart they are, which is the entire point of RoPE."""
     head_dim = 16
     cos, sin = build_rope_cache(64, head_dim, 10000.0)
+    torch.manual_seed(0)
     q = torch.randn(1, 1, 1, head_dim)
     k = torch.randn(1, 1, 1, head_dim)
 
@@ -46,8 +47,13 @@ def test_rope_encodes_relative_position():
     # Same distance, different absolute positions: the score must match.
     assert math.isclose(score(5, 2), score(21, 18), rel_tol=1e-4)
     assert math.isclose(score(9, 9), score(31, 31), rel_tol=1e-4)
-    # Different distance: it must not.
-    assert not math.isclose(score(5, 2), score(5, 1), rel_tol=1e-3)
+
+    # And it must actually vary with distance. Checking two hand-picked
+    # distances is not enough: for a given q and k the score is a smooth
+    # function of distance, so any two distances can land on nearly the same
+    # value by coincidence. Measure the spread across a range instead.
+    scores = [score(30, 30 - d) for d in range(21)]
+    assert max(scores) - min(scores) > 1.0
 
 
 def test_rope_leaves_norms_unchanged():
