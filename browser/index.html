@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>nanoscope — feature browser</title>
+<meta name="description" content="What a sparse autoencoder found inside a small language model trained on TinyStories.">
+<style>
+  :root{
+    --paper:#fbfbf9; --ink:#15151a; --muted:#6c6c76; --line:#e2e2dc;
+    --signal:#2536f6; --warm:#f5f4ef;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme=light]){
+      --paper:#0e0e11; --ink:#f2f2ee; --muted:#9a9aa4; --line:#26262c;
+      --signal:#7d8bff; --warm:#17171c; color-scheme:dark;
+    }
+  }
+  :root[data-theme=dark]{
+    --paper:#0e0e11; --ink:#f2f2ee; --muted:#9a9aa4; --line:#26262c;
+    --signal:#7d8bff; --warm:#17171c; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--sans);
+       -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  header{padding:28px clamp(16px,3vw,40px) 0;max-width:1500px;margin:0 auto}
+  h1{margin:0;font:600 clamp(26px,3.4vw,42px)/1.05 var(--sans);letter-spacing:-.035em}
+  h1 span{color:var(--signal)}
+  .sub{margin:10px 0 0;max-width:68ch;color:var(--muted);font-size:15px}
+  .readout{display:flex;flex-wrap:wrap;gap:0 clamp(18px,2.6vw,46px);margin:22px 0 0;
+           padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .readout div{min-width:0}
+  .readout dt{margin:0;font:400 11px/1.4 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .readout dd{margin:3px 0 0;font:600 19px/1.2 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,2.4vw,40px);
+       max-width:1500px;margin:0 auto;padding:clamp(16px,2.4vw,32px) clamp(16px,3vw,40px) 72px}
+  @media (max-width:860px){ main{grid-template-columns:minmax(0,1fr)} .index{max-height:340px} }
+  .panel{border:1px solid var(--line);border-radius:14px;background:var(--warm);overflow:hidden}
+  .search{padding:12px;border-bottom:1px solid var(--line)}
+  .search input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;
+                background:var(--paper);color:var(--ink);font:400 14px var(--sans)}
+  .search input:focus{outline:2px solid var(--signal);outline-offset:1px}
+  .index{max-height:70vh;overflow:auto}
+  .index button{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;
+                width:100%;padding:10px 12px;border:0;border-bottom:1px solid var(--line);
+                background:none;color:inherit;text-align:left;cursor:pointer;font:400 13px var(--sans)}
+  .index button:hover{background:var(--paper)}
+  .index button[aria-current=true]{background:var(--paper);box-shadow:inset 3px 0 0 var(--signal)}
+  .index b{font:500 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+  .bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--signal)}
+  .index em{font:400 11px var(--mono);font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+  .detail{padding:clamp(14px,2vw,26px)}
+  .detail h2{margin:0;font:600 clamp(18px,1.9vw,26px)/1.2 var(--sans);letter-spacing:-.025em}
+  .meta{margin:6px 0 0;font:400 12px var(--mono);color:var(--muted)}
+  .example{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;
+           background:var(--paper);font:400 13.5px/2.1 var(--mono);word-break:break-word}
+  .tok{padding:2px 1px;border-radius:3px}
+  .tok.peak{outline:1.5px solid var(--signal);outline-offset:1px}
+  .ws{opacity:.35}
+  .note{margin:26px auto 0;max-width:1500px;padding:0 clamp(16px,3vw,40px);color:var(--muted);font-size:13.5px}
+  .note p{max-width:78ch}
+  footer{max-width:1500px;margin:0 auto;padding:36px clamp(16px,3vw,40px) 64px;border-top:1px solid var(--line);
+         color:var(--muted);font:400 12px var(--mono);display:flex;gap:20px;flex-wrap:wrap}
+  .err{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--warm)}
+</style>
+</head>
+<body>
+<header>
+  <h1>nano<span>scope</span></h1>
+  <p class="sub">A sparse autoencoder reads the residual stream of a small transformer trained on
+  TinyStories. Each entry below is one learned direction, shown with the held-out text it responded to
+  most strongly. Nothing here is labelled by hand.</p>
+  <dl class="readout" id="readout"></dl>
+</header>
+
+<main>
+  <section class="panel" aria-label="Feature index">
+    <div class="search">
+      <input id="q" type="search" placeholder="Filter by token, e.g. said" aria-label="Filter features by token">
+    </div>
+    <div class="index" id="index" role="list"></div>
+  </section>
+  <section class="panel detail" id="detail" aria-live="polite"></section>
+</main>
+
+<div class="note">
+  <p><strong>How to read this.</strong> Shading is the feature's activation at that token, scaled against
+  its own maximum. The outlined token is where the feature peaked. Density is the fraction of held-out
+  tokens where the feature fired at all: features above 8% or below 0.01% are left out of this view
+  because a direction that fires on almost everything, or almost nothing, tells you little.</p>
+  <p><strong>What this is not.</strong> These are replayed activations over a fixed slice of held-out
+  text, not live inference, and a feature that looks like "dialogue" on eight examples may be something
+  else on the ninth. Sparse autoencoders are a hypothesis about how models store concepts, not a readout
+  of what a model is thinking.</p>
+</div>
+
+<footer>
+  <span id="built"></span>
+  <a href="https://github.com/karthik1122-code/nanoscope">Source ↗</a>
+  <a href="https://github.com/karthik1122-code">karthik1122-code ↗</a>
+</footer>
+
+<script>
+const state = { features: [], filtered: [], current: null };
+const index = document.getElementById("index");
+const detail = document.getElementById("detail");
+
+function escape(text){
+  return text.replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
+}
+function shown(token){
+  // Make leading spaces and newlines visible without breaking the line flow.
+  if (token === "\n") return { text: "⏎", ws: true };
+  const trimmed = token.replace(/\n/g, "⏎");
+  return { text: trimmed.replace(/ /g, "·"), ws: !token.trim() };
+}
+
+function renderReadout(data){
+  const model = data.model || {}, sae = data.sae || {}, stats = data.stats || {};
+  const rows = [
+    ["Model", model.parameters ? (model.parameters/1e6).toFixed(2) + "M" : "—", "non-embedding parameters"],
+    ["Val loss", model.best_val_loss ? model.best_val_loss.toFixed(3) : "—", "nats per token"],
+    ["Features", stats.n_features ?? "—", "dictionary size"],
+    ["Active", sae.l0_mean_active ?? "—", "features per token (L0)"],
+    ["Explained", sae.variance_explained != null ? (sae.variance_explained*100).toFixed(1) + "%" : "—", "of residual variance"],
+    ["Layer", stats.layer ?? "—", "residual stream read"],
+    ["Shown", stats.shown ?? "—", "of " + (stats.alive ?? "—") + " that ever fired"],
+  ];
+  document.getElementById("readout").innerHTML = rows.map(([label, value, hint]) =>
+    `<div><dt>${escape(label)}</dt><dd>${escape(String(value))}</dd>
+     <dt style="margin-top:2px;text-transform:none;letter-spacing:0">${escape(hint)}</dt></div>`).join("");
+}
+
+function renderIndex(){
+  const max = Math.max(...state.filtered.map(f => f.density), 1e-9);
+  index.innerHTML = state.filtered.map(f => {
+    const width = Math.max(3, Math.round((f.density / max) * 100));
+    const top = (f.examples[0]?.t?.[f.examples[0].p] || "").trim() || "·";
+    return `<button role="listitem" data-id="${f.id}" aria-current="${state.current === f.id}">
+      <b>#${f.id}</b>
+      <span><span class="bar"><i style="width:${width}%"></i></span>
+      <span style="display:block;margin-top:4px">${escape(top.slice(0, 18))}</span></span>
+      <em>${(f.density*100).toFixed(2)}%</em>
+    </button>`;
+  }).join("") || `<div style="padding:16px;color:var(--muted)">No feature matched.</div>`;
+}
+
+function renderDetail(feature){
+  if (!feature){ detail.innerHTML = `<p style="color:var(--muted)">Pick a feature.</p>`; return; }
+  const peak = feature.max || 1;
+  const body = feature.examples.map(example => {
+    const spans = example.t.map((token, i) => {
+      const strength = Math.max(0, Math.min(1, (example.v[i] || 0) / peak));
+      const { text, ws } = shown(token);
+      const background = strength > 0.02
+        ? `background:color-mix(in srgb, var(--signal) ${Math.round(strength*72)}%, transparent)`
+        : "";
+      return `<span class="tok${i === example.p ? " peak" : ""}${ws ? " ws" : ""}" style="${background}"
+        title="${(example.v[i] || 0).toFixed(3)}">${escape(text)}</span>`;
+    }).join("");
+    return `<div class="example">${spans}</div>`;
+  }).join("");
+  detail.innerHTML = `<h2>Feature #${feature.id}</h2>
+    <p class="meta">fires on ${(feature.density*100).toFixed(3)}% of held-out tokens
+    · peak activation ${feature.max.toFixed(2)} · ${feature.examples.length} strongest contexts</p>
+    ${body}`;
+}
+
+function select(id){
+  state.current = id;
+  renderIndex();
+  renderDetail(state.features.find(f => f.id === id));
+}
+
+index.addEventListener("click", event => {
+  const button = event.target.closest("button[data-id]");
+  if (button) select(Number(button.dataset.id));
+});
+
+document.getElementById("q").addEventListener("input", event => {
+  const term = event.target.value.trim().toLowerCase();
+  state.filtered = term
+    ? state.features.filter(f => f.examples.some(e => e.t.some(t => t.toLowerCase().includes(term))))
+    : state.features;
+  renderIndex();
+});
+
+fetch("features.json")
+  .then(response => { if (!response.ok) throw new Error(response.status); return response.json(); })
+  .then(data => {
+    state.features = data.features || [];
+    state.filtered = state.features;
+    renderReadout(data);
+    renderIndex();
+    if (state.features.length) select(state.features[0].id);
+    document.getElementById("built").textContent =
+      `${data.stats.tokens_scanned?.toLocaleString() ?? "—"} held-out tokens scanned`;
+  })
+  .catch(error => {
+    detail.innerHTML = `<div class="err"><strong>features.json did not load.</strong>
+      <p style="color:var(--muted)">Run <code>python3 scripts/sae.py</code> and copy the result next to
+      this page. (${escape(String(error))})</p></div>`;
+  });
+</script>
+</body>
+</html>

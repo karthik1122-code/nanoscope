@@ -1,0 +1,12 @@
+{
+  "n_features": 3072,
+  "l1_coefficient": 2.5,
+  "activation_scale": 3.84745,
+  "l0_mean_active": 21.06,
+  "variance_explained": 0.7676,
+  "mse": 40.8496,
+  "alive_in_final_batch": 3072,
+  "dead_features": 0,
+  "steps": 4000,
+  "wall_seconds": 731.6
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "run": "tiny",
+    "parameters": 304800,
+    "tokens": 9994240,
+    "val_loss": 3.0896056652069093,
+    "tokens_per_second": 9279,
+    "wall_minutes": 18.0,
+    "device": "cpu"
+  },
+  {
+    "run": "small",
+    "parameters": 738432,
+    "tokens": 9994240,
+    "val_loss": 2.8602622985839843,
+    "tokens_per_second": 2894,
+    "wall_minutes": 57.6,
+    "device": "cpu"
+  },
+  {
+    "run": "medium",
+    "parameters": 2361792,
+    "tokens": 9994240,
+    "val_loss": 2.6041102409362793,
+    "tokens_per_second": 4729,
+    "wall_minutes": 35.2,
+    "device": "cpu"
+  }
+]

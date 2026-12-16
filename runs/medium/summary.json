@@ -1,0 +1,10 @@
+{
+  "parameters": 2361792,
+  "parameters_total": 3934656,
+  "tokens_trained": 9994240,
+  "best_val_loss": 2.6041102409362793,
+  "final_val_loss_nats": 2.6041102409362793,
+  "wall_seconds": 2113.2,
+  "device": "cpu",
+  "steps": 1220
+}

@@ -1,0 +1,23 @@
+{"step": 0, "tokens": 8192, "train_loss": 8.9884, "lr": 2.8e-05, "tokens_per_second": 1767.9, "elapsed": 4.6}
+{"step": 100, "tokens": 827392, "train_loss": 4.9543, "lr": 0.000994, "tokens_per_second": 9814.6, "elapsed": 88.1}
+{"step": 149, "tokens": 1228800, "val_loss": 4.4023}
+{"step": 200, "tokens": 1646592, "train_loss": 3.9258, "lr": 0.000958, "tokens_per_second": 7901.9, "elapsed": 191.8}
+{"step": 299, "tokens": 2457600, "val_loss": 3.7307}
+{"step": 300, "tokens": 2465792, "train_loss": 3.5686, "lr": 0.000894, "tokens_per_second": 9273.9, "elapsed": 280.1}
+{"step": 400, "tokens": 3284992, "train_loss": 3.5088, "lr": 0.000806, "tokens_per_second": 9113.5, "elapsed": 370.0}
+{"step": 449, "tokens": 3686400, "val_loss": 3.4601}
+{"step": 500, "tokens": 4104192, "train_loss": 3.3637, "lr": 0.0007, "tokens_per_second": 10001.4, "elapsed": 451.9}
+{"step": 599, "tokens": 4915200, "val_loss": 3.3084}
+{"step": 600, "tokens": 4923392, "train_loss": 3.1751, "lr": 0.000583, "tokens_per_second": 10173.1, "elapsed": 532.4}
+{"step": 700, "tokens": 5742592, "train_loss": 3.1748, "lr": 0.000465, "tokens_per_second": 9438.1, "elapsed": 619.2}
+{"step": 749, "tokens": 6144000, "val_loss": 3.2081}
+{"step": 800, "tokens": 6561792, "train_loss": 3.0695, "lr": 0.000352, "tokens_per_second": 9348.3, "elapsed": 706.9}
+{"step": 899, "tokens": 7372800, "val_loss": 3.1478}
+{"step": 900, "tokens": 7380992, "train_loss": 3.0801, "lr": 0.000253, "tokens_per_second": 9366.5, "elapsed": 794.3}
+{"step": 1000, "tokens": 8200192, "train_loss": 3.0803, "lr": 0.000175, "tokens_per_second": 9826.5, "elapsed": 877.7}
+{"step": 1049, "tokens": 8601600, "val_loss": 3.1121}
+{"step": 1100, "tokens": 9019392, "train_loss": 2.9479, "lr": 0.000123, "tokens_per_second": 8992.5, "elapsed": 968.8}
+{"step": 1199, "tokens": 9830400, "val_loss": 3.091}
+{"step": 1200, "tokens": 9838592, "train_loss": 2.8748, "lr": 0.000101, "tokens_per_second": 9298.6, "elapsed": 1056.9}
+{"step": 1219, "tokens": 9994240, "train_loss": 2.9426, "lr": 0.0001, "tokens_per_second": 11168.8, "elapsed": 1070.8}
+{"step": 1219, "tokens": 9994240, "val_loss": 3.0896}
