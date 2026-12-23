@@ -5,15 +5,15 @@ export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE = [.22, 1, .36, 1];
 const below = el => el.getBoundingClientRect().top > innerHeight * .92;
 
-/** Splits a headline into words that rise out of a soft blur, in reading order. */
+/** Switches the words on one at a time, the way a switch in the model lights up the words it knows. */
 function headline(el, delay = 0) {
   const words = [];
   const walk = node => [...node.childNodes].forEach(n => {
-    if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.data.split(/(\s+)/).forEach(t => { if (!t.trim()) { if (t) f.append(' '); return; } const s = document.createElement('span'); s.className = 'w'; s.textContent = t; words.push(s); f.append(s); }); n.replaceWith(f); }
+    if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.data.split(/(\s+)/).forEach(t => { if (!t.trim()) { if (t) f.append(' '); return; } const s = document.createElement('span'); s.className = 'w'; s.style.display = 'inline-block'; s.textContent = t; words.push(s); f.append(s); }); n.replaceWith(f); }
     else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
   });
   walk(el);
-  animate(words, { opacity: [0, 1], y: ['.5em', 0], filter: ['blur(10px)', 'blur(0px)'] }, { duration: .9, delay: stagger(.055, { startDelay: delay }), ease: EASE });
+  words.forEach((w, i) => { w.style.borderRadius = '.16em'; animate(w, { opacity: [.14, 1, 1], backgroundColor: ['#d6195b00', '#d6195b', '#d6195b00'], color: ['', '#fff', getComputedStyle(w).color] }, { duration: .85, delay: delay + i * .13, times: [0, .3, 1], ease: 'easeOut' }).finished.then(() => { w.style.color = w.style.backgroundColor = ''; }); });
 }
 
 export function reveal() {
