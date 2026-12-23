@@ -81,15 +81,21 @@ same thing elsewhere.
 
 ## The feature browser
 
-`browser/` is a static page that loads `features.json` and shows, for each
+`browser/` is a static page that loads `features.json` and lines up, for each
 feature, the held-out text it responded to most strongly, shaded by activation
-at each token.
+at each token. Type a word to find the features that fire on it, or click any
+word on the page. The page calls features "switches". The names on the first
+tabs ("Places", "Feelings") were written by hand after reading the examples;
+everything else is a number from the run.
 
 ```
 python3 scripts/sae.py --run runs/medium --layer 3
 python3 scripts/export_browser.py runs/medium
 npx serve browser
 ```
+
+To put it online, point any static host at `browser/`; on Vercel, set the root
+directory to `browser`. Page motion is [Motion](https://motion.dev) (MIT, bundled).
 
 Features above 8% density or below 0.01% are counted but not shown: a
 direction that fires on almost everything, or almost nothing, tells you
