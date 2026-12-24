@@ -28,3 +28,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 24px;ma
 @media (max-width:1000px){.say{grid-template-columns:minmax(0,1fr)}.facts article,.facts .wide,.facts .tall{grid-column:1/-1}.huge small{display:inline;margin-left:18px}}
 @media (max-width:640px){.nav nav{display:none}.nav .btn{margin-left:auto}form{flex-wrap:wrap;padding:6px 8px 8px 14px}form .btn{flex:1 1 100%}.page{--at:56%}#rows li{font-size:18px;height:52px}.top{flex-wrap:wrap}.cells{grid-template-columns:repeat(24,1fr)}.code pre{font-size:15px;padding-right:0}.code .btn{position:static;margin-top:14px}.plot{min-height:300px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+/* Big windows get a bigger page, not wider margins. */
+:root{--z:1}@media(min-width:1600px) and (min-height:820px){:root{--z:1.14}}@media(min-width:1840px) and (min-height:900px){:root{--z:1.2}}@media(min-width:2300px) and (min-height:1150px){:root{--z:1.5}}
+@media(min-width:1600px){.nav,.say,.reader,.facts,.end,footer{zoom:var(--z)}}

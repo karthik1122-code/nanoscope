@@ -50,7 +50,7 @@ let seen = false;
 /* the map */
 const cv = $('#dots'), cx = cv.getContext('2d'); let pts = [], hot = null;
 function plot() {
-  const w = cv.clientWidth, h = cv.clientHeight, k = Math.min(2, devicePixelRatio || 1); cv.width = w * k; cv.height = h * k; cx.setTransform(k, 0, 0, k, 0, 0);
+  const w = cv.clientWidth, h = cv.clientHeight, k = Math.min(2, (devicePixelRatio || 1) * (cv.currentCSSZoom || 1)); cv.width = w * k; cv.height = h * k; cx.setTransform(k, 0, 0, k, 0, 0);
   const lx = f => Math.log(f.density), ly = f => Math.log(f.max), xs = feats.map(lx), ys = feats.map(ly), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   pts = feats.map(f => ({ f, x: 16 + (lx(f) - x0) / (x1 - x0) * (w - 32), y: h - 40 - (ly(f) - y0) / (y1 - y0) * (h - 64) })); mark();
 }
@@ -59,7 +59,7 @@ function mark() {
   for (const p of pts) { cx.beginPath(); cx.arc(p.x, p.y, 5, 0, 7); cx.fillStyle = '#d6195b59'; cx.fill(); }
   for (const p of pts) if (p.f.id === now || p === hot) { cx.beginPath(); cx.arc(p.x, p.y, 9, 0, 7); cx.fillStyle = p === hot ? '#1f0d15' : '#d6195b'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = '#fff'; cx.stroke(); }
 }
-const near = e => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, d = 26 * 26; for (const p of pts) { const q = (p.x - x) ** 2 + (p.y - y) ** 2; if (q < d) { d = q; best = p; } } return best; };
+const near = e => { const b = cv.getBoundingClientRect(), k = b.width / cv.clientWidth || 1, x = (e.clientX - b.left) / k, y = (e.clientY - b.top) / k; let best = null, d = 26 * 26; for (const p of pts) { const q = (p.x - x) ** 2 + (p.y - y) ** 2; if (q < d) { d = q; best = p; } } return best; };
 cv.addEventListener('pointermove', e => { const p = near(e); if (p === hot) return; hot = p; mark(); const t = $('#tip'); t.hidden = !p; if (p) { t.textContent = label(p.f); const half = t.offsetWidth / 2, x = Math.max(half, Math.min(cv.clientWidth - half, p.x)); t.style.transform = `translate(${x - half}px,${p.y - 52}px)`; } });
 cv.addEventListener('pointerleave', () => { hot = null; $('#tip').hidden = true; mark(); });
 cv.addEventListener('click', e => { const p = near(e); if (!p) return; stop(); open(p.f.id, { tabs: [[p.f.id, label(p.f)], ...PICKED] }); $('#reader').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); });
