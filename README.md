@@ -1,5 +1,7 @@
 # nanoscope
 
+[Look inside it in your browser](https://karthikuppari.vercel.app/nanoscope/)
+
 Train a small GPT on TinyStories, then look inside it with a sparse
 autoencoder and read what the features respond to.
 
