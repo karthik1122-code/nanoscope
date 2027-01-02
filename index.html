@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* Opened without the last slash, the files beside this page can't be found. */ if (!/(\/|\.html)$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nanoscope: look inside a language model</title>
+<meta name="description" content="nanoscope trains a small language model on children's stories, then shows which words switch on each part of it. Type a word and see.">
+<meta property="og:title" content="nanoscope: look inside a language model">
+<meta property="og:description" content="Pick a part of the model and see the exact words that switch it on.">
+<meta property="og:image" content="https://karthikuppari.vercel.app/nanoscope/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://karthikuppari.vercel.app/nanoscope/"><link rel="icon" href="icon.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#reader">Skip to the reader</a>
+<header class="nav"><a class="logo" href="./"><img src="icon.svg" width="28" height="28" alt="">nanoscope</a><nav aria-label="Main"><a href="#map">Map</a><a href="#model">The model</a><a href="https://github.com/karthik1122-code/nanoscope#readme">Docs</a></nav><a class="btn" href="https://github.com/karthik1122-code/nanoscope">Source code</a></header>
+<main>
+<section class="say"><h1>Look inside a language model</h1>
+  <div class="ask" data-first><p>nanoscope trains a small GPT on children’s stories, then finds the switches inside it. Pick one and read the words that turn it on.</p>
+  <form id="find"><label class="sr" for="q">Find a word</label><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.500"/><path d="M13.200 13.200 17 17"/></svg><input id="q" type="search" placeholder="Type a word, like dragon" autocomplete="off" spellcheck="false"><button class="btn rose" type="submit">Find its switches</button></form></div></section>
+
+<section class="reader" id="reader" data-first aria-label="Feature reader">
+  <div class="tabs" id="tabs"></div>
+  <div class="page"><div class="top"><p id="name" aria-live="polite">Loading</p><button class="btn" id="next" type="button">Show me another</button></div>
+    <ol id="rows"></ol>
+    <p class="hint">Darker words switch it on harder. Click any word to see what else it switches on.</p></div>
+</section>
+
+<section class="facts" id="map">
+  <article class="wide"><h2>512 switches, mapped</h2><p>Each dot is one. Right means it switches on more often, up means harder. Click one to read it.</p><div class="plot"><canvas id="dots" width="10" height="10" role="img" aria-label="512 features plotted by how often and how hard they switch on. The same features can be reached with Show me another."></canvas><p id="tip" hidden></p><span class="ax x">On for more words</span><span class="ax y">Harder</span></div></article>
+  <article class="tall"><p class="huge">21<small>of 3,072</small></p><p>That’s how many are on for an average word. So few that you can read them one by one, and together they still keep 77% of what the layer holds.</p></article>
+  <article id="model"><h2>Bigger models learn more</h2><p>Same stories, same 10 million tokens. Lower is better.</p><div id="loss"></div></article>
+  <article><h2>How strict is too strict?</h2><p>Drag to push the model towards fewer switches. These are short test runs.</p><div class="cells" id="cells" aria-hidden="true"></div><input id="strict" type="range" min="0" max="5" value="3" step="1" aria-label="Strictness"><p class="trade" id="trade" aria-live="polite"></p></article>
+</section>
+<section class="end"><h2>Trained on two CPU cores. No GPU.</h2><p>The model, the training loop and the reader are all written out in this repo, with 16 tests. A switch that looks like “kitchens” on eight examples may be something else on the ninth, so read it as evidence and not proof.</p>
+  <div class="code"><pre id="code">git clone https://github.com/karthik1122-code/nanoscope
+cd nanoscope &amp;&amp; pip install torch numpy pyarrow tokenizers
+python3 tests/test_nanoscope.py</pre><button class="btn" id="copy" type="button">Copy</button></div></section>
+</main>
+<footer><span>Built by <a href="https://karthikuppari.vercel.app/">Karthik Uppari</a></span><span>98,304 words and word pieces of unseen story text were read to find these examples.</span></footer>
+<script type="module" src="site.js"></script>
+</body>
+</html>
